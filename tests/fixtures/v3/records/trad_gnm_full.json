@@ -12,6 +12,9 @@
         "last_name": "Mishima",
         "abbreviation": "Mishima,H.",
         "email": "mishima@ddbj.nig.ac.jp",
+        "disclosed": [
+          "email"
+        ],
         "role": "contact",
         "organizations": [
           {
