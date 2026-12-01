@@ -27,6 +27,7 @@ DB ごとにモデルを分けず、同じ意味のものを 1 つのモデル�
 
 - Trad の論文 (flat file の REFERENCE) は `sequences.publications` に、entry ごとに違うものは `sequences.entries[].publications` に置く。`projects[].publications` は BioProject の論文で、project と配列を 1 つの record に入れたとき、project の論文が配列の REFERENCE になるとは限らないので分ける。REFERENCE の 1 つ目 (Direct Submission) は論文ではないので record に置かず、登録システムが登録者と登録日から作る。REFERENCE の番号は、Direct Submission、`sequences.publications`、`entries[].publications` の順に 1 から数え、feature の `/citation` はこの番号で論文を指す
 - 登録者は `submission.submitters` に置く。同じセット (WGS / TSA / TLS) の中で登録者の違う entry は、自分の登録者を `sequences.entries[].submitters` に全員書く。`sequences.entries[].submitters` を書いた entry の REFERENCE の 1 つ目は、`submission.submitters` でなく `sequences.entries[].submitters` から作る
+- 登録者の `email` / `phone` (内線は `phone_extension`) / `fax` は DDBJ からの連絡用で、書いただけでは flat file に出ない。REFERENCE の 1 つ目に印字してよいものを `disclosed` に挙げる (`["email", "phone"]` など)。印字するのは role が `contact` の登録者のもの
 - GFF は record の要素にせず、入力の形式として扱う。GFF の feature は `features` に入れる
 - 染色体やプラスミドを表すモデルは作らない。`sequences.entries[]` の `name` / `type` / `topology` で表す (例: `{"name": "pPLH-1", "type": "plasmid", "topology": "circular"}`)
 - `array_design` は accession を持つ独立した登録で、多くの experiment から参照されるので、`assembly` と同じくトップレベルに置く

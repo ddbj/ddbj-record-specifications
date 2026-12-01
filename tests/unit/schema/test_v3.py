@@ -13,6 +13,7 @@ from ddbj_record.schema.v3 import (
     Entry,
     LocusTagPrefix,
     Organism,
+    Person,
     Project,
     ProjectTarget,
     Provenance,
@@ -475,6 +476,34 @@ def test_submitters_of_an_entry_are_separate_from_those_of_the_submission() -> N
     assert [person.abbreviation for person in second.submitters] == ["Tojo,M.", "Mishima,H."]
     assert record.submission.submitters is not None
     assert [person.abbreviation for person in record.submission.submitters] == ["Mishima,H."]
+
+
+def test_a_person_says_which_of_their_contact_details_are_disclosed() -> None:
+    person = Person.model_validate(
+        {
+            "abbreviation": "Mishima,H.",
+            "role": "contact",
+            "email": "mishima@ddbj.nig.ac.jp",
+            "phone": "000-000-0000",
+            "phone_extension": "123",
+            "fax": "000-000-0001",
+            "disclosed": ["email", "phone"],
+        }
+    )
+
+    assert person.disclosed == ["email", "phone"]
+    assert (person.phone, person.phone_extension, person.fax) == ("000-000-0000", "123", "000-000-0001")
+
+
+def test_contact_details_are_not_disclosed_unless_said() -> None:
+    person = Person.model_validate({"abbreviation": "Mishima,H.", "email": "mishima@ddbj.nig.ac.jp"})
+
+    assert person.disclosed is None
+
+
+def test_only_contact_details_can_be_disclosed() -> None:
+    with pytest.raises(ValidationError):
+        Person.model_validate({"abbreviation": "Mishima,H.", "disclosed": ["orcid"]})
 
 
 def test_entry_submitters_given_as_one_person_are_rejected() -> None:

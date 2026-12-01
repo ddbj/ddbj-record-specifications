@@ -50,7 +50,11 @@ class Organization(BaseModel):
 
 
 class Person(BaseModel):
-    """人。role はこの場所での役割で、同じ人が複数の役割を持つときは Person を役割の数だけ書く。"""
+    """人。role はこの場所での役割で、同じ人が複数の役割を持つときは Person を役割の数だけ書く。
+
+    email / phone / fax は DDBJ がその人に連絡するためのもので、書いただけでは公開
+    されない。公開してよいものを disclosed に挙げる。
+    """
 
     name: str | None = Field(None, examples=["Hanako Mishima"])
     first_name: str | None = Field(None, examples=["Hanako"])
@@ -58,6 +62,14 @@ class Person(BaseModel):
     abbreviation: str | None = Field(None, examples=["Mishima,H."])
     email: str | None = Field(None, examples=["mishima@ddbj.nig.ac.jp"])
     phone: str | None = None
+    # 内線。phone があるときだけ意味を持つ。
+    phone_extension: str | None = None
+    fax: str | None = None
+    # email / phone / fax のうち公開するもの。Trad では contact の登録者について、
+    # REFERENCE の 1 つ目 (Direct Submission) の住所の下に E-mail / Phone / Fax の行
+    # として印字する。挙げていても値の無いものは印字しない。None と [] はどちらも
+    # 「何も公開しない」。
+    disclosed: list[Literal["email", "phone", "fax"]] | None = Field(None, examples=[["email"]])
     orcid: str | None = Field(None, examples=["0000-0000-0000-0000"])
     role: str | None = Field(None, examples=["submitter"])
     organizations: list[Organization] | None = None
