@@ -155,7 +155,7 @@ def _join_comment_lines(comments: list[list[str]]) -> list[str] | None:
 
 
 def _convert_submission(submission: SubmissionV2) -> Submission | None:
-    # v2 も v3 も先頭の人が連絡先。v3 の Trad の record に合わせて role も書く。
+    # v2 は先頭の人が連絡先で、v3 は role が "contact" の人が連絡先。
     submitters = [
         _convert_person(person, role="contact" if i == 0 else "submitter")
         for i, person in enumerate(submission.submitters)

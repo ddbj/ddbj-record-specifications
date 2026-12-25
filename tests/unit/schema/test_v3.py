@@ -501,9 +501,19 @@ def test_contact_details_are_not_disclosed_unless_said() -> None:
     assert person.disclosed is None
 
 
-def test_only_contact_details_can_be_disclosed() -> None:
+@pytest.mark.parametrize("disclosed", [[], ["orcid"], ["email", "url"], ["E-mail"], ["email", "email"], [""]])
+def test_disclosed_names_as_written_are_kept(disclosed: list[str]) -> None:
+    # 書ける名前かどうかを指摘するのはルールなので、型は書かれたままの名前を持つ。
+    person = Person.model_validate({"abbreviation": "Mishima,H.", "disclosed": disclosed})
+
+    assert person.disclosed == disclosed
+    assert Person.model_validate(person.model_dump()).disclosed == disclosed
+
+
+@pytest.mark.parametrize("disclosed", ["email", {"email": True}, [1], [None], [["email"]], True])
+def test_disclosed_not_given_as_a_list_of_names_is_rejected(disclosed: Any) -> None:
     with pytest.raises(ValidationError):
-        Person.model_validate({"abbreviation": "Mishima,H.", "disclosed": ["orcid"]})
+        Person.model_validate({"abbreviation": "Mishima,H.", "disclosed": disclosed})
 
 
 def test_entry_submitters_given_as_one_person_are_rejected() -> None:
