@@ -50,11 +50,7 @@ class Organization(BaseModel):
 
 
 class Person(BaseModel):
-    """人。role はこの場所での役割で、同じ人が複数の役割を持つときは Person を役割の数だけ書く。
-
-    email / phone / fax は DDBJ がその人に連絡するためのもので、書いただけでは公開
-    されない。公開してよいものを disclosed に挙げる。
-    """
+    """人。role はこの場所での役割で、同じ人が複数の役割を持つときは Person を役割の数だけ書く。"""
 
     name: str | None = Field(None, examples=["Hanako Mishima"])
     first_name: str | None = Field(None, examples=["Hanako"])
@@ -65,11 +61,15 @@ class Person(BaseModel):
     # 内線。phone があるときだけ意味を持つ。
     phone_extension: str | None = None
     fax: str | None = None
-    # email / phone / fax のうち公開するもの。Trad では contact の登録者について、
-    # REFERENCE の 1 つ目 (Direct Submission) の住所の下に E-mail / Phone / Fax の行
-    # として印字する。挙げていても値の無いものは印字しない。None と [] はどちらも
-    # 「何も公開しない」。
-    disclosed: list[Literal["email", "phone", "fax"]] | None = Field(None, examples=[["email"]])
+    # Trad の flat file に印字してよい連絡先の名前。書ける名前は "email" / "phone" / "fax" の 3 つで、
+    # ほかの名前が無いかはルールで確かめる。
+    # Trad の登録者の email / phone / fax は DDBJ がその人に連絡するためのもので、書いただけでは印字しない。
+    # ここに挙げたものだけを、role が "contact" の登録者について、REFERENCE の 1 つ目 (Direct Submission) の
+    # 住所の下に E-mail / Phone / Fax の行として印字する。挙げていても値の無いものは印字しない。None と [] は
+    # どちらも「何も印字しない」。
+    # 決めるのは Trad の flat file への印字だけ。論文の著者や JGA の DAC の連絡先のような、ほかの場所の Person の
+    # 連絡先を公開するかどうかは、その形式の決まりに従う。
+    disclosed: list[str] | None = Field(None, examples=[["email"]])
     orcid: str | None = Field(None, examples=["0000-0000-0000-0000"])
     role: str | None = Field(None, examples=["submitter"])
     organizations: list[Organization] | None = None
@@ -454,7 +454,7 @@ class Submission(BaseModel):
     accession: str | None = Field(None, examples=["DRA000001"])
     alias: str | None = None
     title: str | None = None
-    # 先頭の人が連絡先。
+    # 連絡先は role が "contact" の人。
     submitters: list[Person] | None = None
     hold_date: str | None = Field(None, examples=["2025-01-01"])
     comments: list[str] | None = None
@@ -1345,7 +1345,7 @@ class Entry(BaseModel):
     # publications と違って足すのではなく、丸ごと置き換える: 一部だけ違うときも全員を書く。
     # 1 つの登録の entry は登録者が同じなのが普通で、新しい record には要らない。同じセット (WGS / TSA / TLS)
     # の中で entry によって登録者が違う既存のデータを、違うまま持つためにある (セットは 1 つの record なので、
-    # 登録者ごとに record を分けられない)。先頭の人が連絡先なのは submission.submitters と同じ。
+    # 登録者ごとに record を分けられない)。連絡先が role が "contact" の人なのは submission.submitters と同じ。
     submitters: list[Person] | None = None
     source_features: list[SourceFeature] | None = None
     st26: St26Sequence | None = None
